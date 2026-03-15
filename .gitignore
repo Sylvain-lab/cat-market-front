@@ -1,0 +1,7 @@
+.git/
+.venv/
+.vs/
+.vscode/
+.idea/
+
+node_modules/

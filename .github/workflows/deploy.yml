@@ -1,0 +1,206 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cat-market-deploy-main
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Static checks
+        run: npm run lint:ci
+
+      - name: Package artifact
+        run: |
+          VERSION="${GITHUB_SHA::12}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          ARTIFACT_PATH="$RUNNER_TEMP/cat-market-${VERSION}.tgz"
+          tar \
+            --exclude=".git" \
+            --exclude=".github" \
+            --exclude="node_modules" \
+            --exclude="uploads" \
+            --exclude="ssl" \
+            --exclude="RecommendationAlgorithm" \
+            -czf "$ARTIFACT_PATH" .
+          echo "ARTIFACT_PATH=$ARTIFACT_PATH" >> "$GITHUB_ENV"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cat-market-${{ env.VERSION }}
+          path: ${{ env.ARTIFACT_PATH }}
+          if-no-files-found: error
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Derive version
+        run: |
+          VERSION="${GITHUB_SHA::12}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Download artifact (by derived version)
+        uses: actions/download-artifact@v4
+        with:
+          name: cat-market-${{ env.VERSION }}
+          path: .
+
+      - name: Upload artifact to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          source: cat-market-${{ env.VERSION }}.tgz
+          target: /tmp
+
+      - name: Deploy via SSH (zero-downtime rolling update)
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          DEPLOY_BASE_DIR: ${{ secrets.DEPLOY_BASE_DIR }}
+          PORT: ${{ secrets.APP_PORT }}
+          SERVICE_URL: ${{ secrets.SERVICE_URL }}
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          JWT_EXPIRES_IN: ${{ secrets.JWT_EXPIRES_IN }}
+          PM2_INSTANCES: ${{ secrets.PM2_INSTANCES }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          envs: DEPLOY_BASE_DIR,PORT,SERVICE_URL,DB_HOST,DB_PORT,DB_USER,DB_PASSWORD,DB_NAME,JWT_SECRET,JWT_EXPIRES_IN,PM2_INSTANCES,ALERT_WEBHOOK_URL,GITHUB_SHA
+          script: |
+            set -euo pipefail
+
+            BASE_DIR="${DEPLOY_BASE_DIR:-/www/wwwroot/cat-market}"
+            RELEASES_DIR="$BASE_DIR/releases"
+            SHARED_DIR="$BASE_DIR/shared"
+            CURRENT_LINK="$BASE_DIR/current"
+            VERSION="${GITHUB_SHA::12}"
+            TARBALL="/tmp/cat-market-${VERSION}.tgz"
+            NEW_RELEASE_DIR="$RELEASES_DIR/$VERSION"
+
+            PREV_RELEASE_DIR=""
+            if [ -L "$CURRENT_LINK" ]; then
+              PREV_RELEASE_DIR="$(readlink -f "$CURRENT_LINK" || true)"
+            fi
+
+            rollback() {
+              echo "Deployment failed. Rolling back..."
+              if [ -n "$PREV_RELEASE_DIR" ] && [ -d "$PREV_RELEASE_DIR" ]; then
+                ln -sfn "$PREV_RELEASE_DIR" "$CURRENT_LINK"
+                cd "$CURRENT_LINK"
+                if command -v pm2 >/dev/null 2>&1; then
+                  pm2 startOrReload "$CURRENT_LINK/ecosystem.config.js" --update-env || pm2 restart cat-market-server
+                fi
+              fi
+
+              if [ -n "${ALERT_WEBHOOK_URL:-}" ]; then
+                curl -fsS -X POST -H "Content-Type: application/json" \
+                  -d "{\"project\":\"cat-market\",\"status\":\"failed\",\"version\":\"$VERSION\",\"service_url\":\"${SERVICE_URL:-}\"}" \
+                  "$ALERT_WEBHOOK_URL" || true
+              fi
+
+              exit 1
+            }
+
+            trap rollback ERR
+
+            mkdir -p "$RELEASES_DIR" "$SHARED_DIR/uploads"
+            rm -rf "$NEW_RELEASE_DIR"
+            mkdir -p "$NEW_RELEASE_DIR"
+
+            tar -xzf "$TARBALL" -C "$NEW_RELEASE_DIR"
+
+            ln -sfn "$SHARED_DIR/uploads" "$NEW_RELEASE_DIR/uploads"
+
+            {
+              echo "NODE_ENV=production"
+              echo "PORT=${PORT:-3000}"
+              echo "DB_HOST=${DB_HOST:-localhost}"
+              echo "DB_PORT=${DB_PORT:-3306}"
+              echo "DB_USER=${DB_USER:-root}"
+              echo "DB_PASSWORD=${DB_PASSWORD:-}"
+              echo "DB_NAME=${DB_NAME:-cat_market}"
+              echo "JWT_SECRET=${JWT_SECRET:-}"
+              echo "JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-7d}"
+              echo "GIT_SHA=${GITHUB_SHA}"
+              echo "APP_VERSION=$VERSION"
+              echo "PM2_INSTANCES=${PM2_INSTANCES:-2}"
+            } > "$NEW_RELEASE_DIR/.env"
+
+            cd "$NEW_RELEASE_DIR"
+            command -v node >/dev/null 2>&1
+
+            if ! command -v pm2 >/dev/null 2>&1; then
+              npm i -g pm2
+            fi
+
+            npm ci --omit=dev
+
+            ln -sfn "$NEW_RELEASE_DIR" "$CURRENT_LINK"
+            cd "$CURRENT_LINK"
+            CONFIG_PATH="$CURRENT_LINK/ecosystem.config.js"
+            if pm2 describe cat-market-server >/dev/null 2>&1; then
+              if pm2 show cat-market-server 2>/dev/null | grep -qi "exec mode.*cluster"; then
+                pm2 startOrReload "$CONFIG_PATH" --update-env
+              else
+                pm2 delete cat-market-server || true
+                pm2 start "$CONFIG_PATH" --update-env
+              fi
+            else
+              pm2 start "$CONFIG_PATH" --update-env
+            fi
+
+            chmod +x scripts/healthcheck.sh
+            scripts/healthcheck.sh "http://127.0.0.1:${PORT:-3000}/api/health" "$GITHUB_SHA"
+
+            pm2 save || true
+
+            ls -1dt "$RELEASES_DIR"/* | tail -n +6 | xargs -r rm -rf
+
+            echo "Deployed version: $VERSION"
+            echo "Service URL: ${SERVICE_URL:-http://<your-domain>}"
+
+      - name: Notify on failure
+        if: failure()
+        env:
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          SERVICE_URL: ${{ secrets.SERVICE_URL }}
+        run: |
+          if [ -n "${ALERT_WEBHOOK_URL:-}" ]; then
+            VERSION="${GITHUB_SHA::12}"
+            curl -fsS -X POST -H "Content-Type: application/json" \
+              -d "{\"project\":\"cat-market\",\"status\":\"failed\",\"version\":\"$VERSION\",\"service_url\":\"${SERVICE_URL:-}\"}" \
+              "$ALERT_WEBHOOK_URL" || true
+          fi
