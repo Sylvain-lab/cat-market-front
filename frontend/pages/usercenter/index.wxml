@@ -1,0 +1,81 @@
+<view class="user-center">
+  <ui-select-picker show="{{picker.show}}" title="{{picker.title}}" value="{{picker.value}}" pickerOptions="{{picker.pickerOptions}}" bind:confirm="onPickerConfirm" bind:close="onPickerClose"></ui-select-picker>
+  <mutiple-select-popup show="{{interestPicker.show}}" title="{{interestPicker.title}}" values="{{rawInterestTags}}" pickerOptions="{{interestPicker.pickerOptions}}" bind:confirm="onInterestPickerConfirm" bind:close="onInterestPickerClose" minSelect="1"></mutiple-select-popup>
+  <view class="user-header" bindtap="handleLogout">
+    <view class="avatar-section">
+      <image class="avatar" src="{{avatar || '/assets/default-avatar.png'}}" mode="aspectFill" />
+    </view>
+    <view class="user-info">
+      <view class="username">{{username || '未登录'}}</view>
+      <view class="email">{{email || ''}}</view>
+    </view>
+  </view>
+  <view class="stats-section">
+    <view class="stat-item">
+      <view class="stat-value">{{reputation || 0}}</view>
+      <view class="stat-label">信誉值</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-value">{{follower_count || 0}}</view>
+      <view class="stat-label">粉丝</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-value">{{selling_count || 0}}</view>
+      <view class="stat-label">在售</view>
+    </view>
+    <view class="stat-item">
+      <view class="stat-value">{{sold_count || 0}}</view>
+      <view class="stat-label">已售</view>
+    </view>
+  </view>
+  <view class="info-section">
+    <view class="info-item" bindtap="onChangeMenu" data-type="gender">
+      <text class="info-label">性别</text>
+      <text class="info-value">{{genderText}}</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="info-item" bindtap="onChangeMenu" data-type="major">
+      <text class="info-label">专业</text>
+      <text class="info-value">{{major || '-'}}</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="info-item" bindtap="onChangeMenu" data-type="grade">
+      <text class="info-label">年级</text>
+      <text class="info-value">{{grade || '-'}}</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="info-item" bindtap="onChangeMenu" data-type="interestTags">
+      <text class="info-label">感兴趣专区</text>
+      <view class="interest-tags">
+        <text class="tag" wx:for="{{interestTags}}" wx:key="index">{{item}}</text>
+        <text wx:if="{{!interestTags.length}}">-</text>
+      </view>
+      <text class="menu-arrow">></text>
+    </view>
+  </view>
+  <view class="menu-section">
+    <view class="menu-item" bindtap="onClickMenu" data-type="address">
+      <text class="menu-title">收货地址</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onClickMenu" data-type="coupon">
+      <text class="menu-title">优惠券</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onClickMenu" data-type="point">
+      <text class="menu-title">积分</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onClickMenu" data-type="help-center">
+      <text class="menu-title">帮助中心</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item" bindtap="onClickMenu" data-type="service">
+      <text class="menu-title">客服热线</text>
+      <text class="menu-arrow">></text>
+    </view>
+  </view>
+  <view class="logout-section">
+    <button class="logout-btn" bindtap="handleLogout">{{isLoggedIn ? '退出登录' : '登录 / 注册'}}</button>
+  </view>
+</view>

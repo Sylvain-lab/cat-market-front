@@ -1,0 +1,19 @@
+.waterflow-wrap {
+  display: flex;
+  justify-content: space-between;
+  box-sizing: border-box;
+  background: #fff;
+  flex-wrap: wrap;
+  width: 95vw;
+  height:100%;
+  align-items: flex-start;
+}
+.waterflow-culomn{
+  width:50%;
+  display: block;
+}
+.non-list-wrap{
+  position: relative; 
+  height: 0;
+  width: 100%;
+}

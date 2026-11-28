@@ -1,0 +1,199 @@
+<!-- 商品发布页面布局 -->
+<view class="publish-container">
+  <ui-select-picker show="{{picker.show}}" title="{{picker.title}}" value="{{picker.value}}" pickerOptions="{{picker.pickerOptions}}" bind:confirm="onPickerConfirm" bind:close="onPickerClose"></ui-select-picker>
+  <mutiple-select-popup show="{{categoryPicker.show}}" title="{{categoryPicker.title}}" values="{{categoryPicker.values}}" pickerOptions="{{categoryPicker.pickerOptions}}" bind:confirm="onCategoryPickerConfirm" bind:close="onCategoryPickerClose"></mutiple-select-popup>
+  <mutiple-select-popup show="{{tagPicker.show}}" title="{{tagPicker.title}}" values="{{tagPicker.values}}" pickerOptions="{{tagPicker.pickerOptions}}" bind:confirm="onTagPickerConfirm" bind:close="onTagPickerClose"></mutiple-select-popup>
+  <!-- 页面头部提示 -->
+  <view class="tips-bar">
+    <text class="tips-text">温馨提示：请如实填写商品信息，确保信息真实有效</text>
+  </view>
+
+  <!-- 表单主体 -->
+  <view class="publish-form">
+    <!-- 1. 商品标题 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text class="required">*</text>
+        <text>商品标题</text>
+      </view>
+      <input 
+        class="input" 
+        placeholder="请输入商品标题（3-50 字）" 
+        placeholder-class="placeholder"
+        value="{{title}}"
+        bindinput="onInput"
+        data-field="title"
+        maxlength="50"
+      />
+      <text class="char-count">{{title.length}}/50</text>
+    </view>
+
+    <!-- 2. 商品分类 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text class="required">*</text>
+        <text>商品分类</text>
+      </view>
+      <view class="picker" bindtap="onChangeMenu" data-type="category">
+        <text class="{{categoryIds.length > 0 ? 'picker-text' : 'picker-placeholder'}}">
+          {{categoryIds.length > 0 ? selectedCategoryText : '请选择商品分类'}}
+        </text>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 3. 价格 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text class="required">*</text>
+        <text>商品价格</text>
+      </view>
+      <view class="price-input-group">
+        <view class="price-item">
+          <text class="price-label">¥</text>
+          <input 
+            class="price-input" 
+            type="number"
+            placeholder="0.00" 
+            placeholder-class="placeholder"
+            value="{{price}}"
+            bindinput="onInput"
+            data-field="price"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 4. 新旧程度 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text>新旧程度</text>
+      </view>
+      <view class="picker" bindtap="onChangeMenu" data-type="condition">
+        <text class="{{conditionIndex >= 0 ? 'picker-text' : 'picker-placeholder'}}">
+          {{conditionIndex >= 0 ? conditionList[conditionIndex] : '请选择新旧程度（默认 5 成新）'}}
+        </text>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 5. 商品描述 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text>商品描述</text>
+      </view>
+      <textarea 
+        class="textarea" 
+        placeholder="请详细描述商品的规格、使用情况、瑕疵等" 
+        placeholder-class="placeholder"
+        value="{{description}}"
+        bindinput="onInput"
+        data-field="description"
+        maxlength="500"
+        auto-height
+      />
+      <text class="char-count">{{description.length}}/500</text>
+    </view>
+
+    <!-- 6. 商品图片 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text>商品图片</text>
+      </view>
+      <view class="image-upload-area">
+        <view class="image-list">
+          <block wx:for="{{images}}" wx:key="*this">
+            <view class="image-item">
+              <image class="image" src="{{item}}" mode="aspectFill" />
+              <view class="delete-btn" bindtap="handleDeleteImage" data-index="{{index}}">
+                <text>×</text>
+              </view>
+            </view>
+          </block>
+          <view 
+            class="upload-btn" 
+            wx:if="{{images.length < 9}}"
+            bindtap="handleChooseImage"
+          >
+            <text class="upload-icon">+</text>
+            <text class="upload-text">选择</text>
+          </view>
+        </view>
+        
+        <!-- 上传按钮 -->
+        <view class="upload-action" wx:if="{{images.length > 0}}">
+          <button 
+            class="upload-images-btn {{isUploading ? 'uploading' : ''}}"
+            bindtap="handleUploadImages"
+            disabled="{{isUploading}}"
+          >
+            <text wx:if="{{isUploading}}" class="loading-icon">⟳</text>
+            <text>{{isUploading ? '上传中...' : '上传图片'}}</text>
+          </button>
+          <text class="upload-status" wx:if="{{uploadedImages.length > 0}}">
+            已上传 {{uploadedImages.length}}/{{images.length}} 张
+          </text>
+        </view>
+        
+        <text class="image-tips">最多可上传 9 张图片</text>
+      </view>
+    </view>
+
+    <!-- 7. 标签选择 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text>商品标签</text>
+      </view>
+      <view class="picker" bindtap="onChangeMenu" data-type="tags">
+        <text class="{{tags.length ? 'picker-text' : 'picker-placeholder'}}">
+          {{tags.length ? selectedTagText : '请选择商品标签'}}
+        </text>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 8. 联系方式 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text class="required">*</text>
+        <text>联系方式</text>
+      </view>
+      <input 
+        class="input" 
+        placeholder="请输入手机号或微信号" 
+        placeholder-class="placeholder"
+        value="{{contactInfo}}"
+        bindinput="onInput"
+        data-field="contactInfo"
+      />
+    </view>
+
+    <!-- 9. 有效期限 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text>有效期限</text>
+      </view>
+      <view class="picker" bindtap="onChangeMenu" data-type="expire">
+        <text class="picker-text">
+          {{expireList[expireIndex]}}
+        </text>
+        <text class="arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <view class="submit-btn-area">
+      <button 
+        class="submit-btn {{isSubmitting ? 'submitting' : ''}}" 
+        bindtap="handleSubmit"
+        disabled="{{isSubmitting}}"
+      >
+        <text wx:if="{{isSubmitting}}" class="loading-icon">⟳</text>
+        <text>{{isSubmitting ? '发布中...' : '发布商品'}}</text>
+      </button>
+    </view>
+  </view>
+</view>
+
+<!-- 隐藏 Canvas，用于离屏处理 -->
+<canvas type="2d" id="compressCanvas" style="width: 0; height: 0; position: fixed; left: -9999px;"></canvas>

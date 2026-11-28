@@ -1,0 +1,31 @@
+<!-- 底部弹出的选择器弹窗 -->
+<t-popup visible="{{show}}" placement="bottom">
+  <!-- 选择器主体内容 -->
+  <view class="city-picker-box" slot="content">
+    <!-- 头部：包含取消/确定按钮和标题 -->
+    <view wx:if="{{headerVisible}}" class="city-picker-header city-picker-more">
+      <!-- 取消按钮 -->
+      <view class="btn" hover-class="btn__active" catch:tap="onClose">取消</view>
+      <!-- 标题 -->
+      <view wx:if="{{title}}" class="title">{{title}}</view>
+      <!-- 确定按钮 -->
+      <view class="btn primary" hover-class="btn__active" catch:tap="onConfirm" aria-disabled="{{scrolling}}">确定</view>
+    </view>
+    <!-- 无头部时的简单标题显示 -->
+    <view wx:else class="city-picker-header">
+      <view wx:if="{{title}}" class="title">{{title}}</view>
+    </view>
+    <!-- Picker选择器组件 -->
+    <picker-view class="picker" indicator-class="picker-center-row" value="{{pickerValue}}" bind:change="onChange" bind:pickstart="onPickStart" bind:pickend="onPickEnd">
+      <picker-view-column class="picker-column">
+        <!-- 遍历渲染选项 -->
+        <view wx:for="{{ pickerOptions }}" wx:key="code">{{ item.name }}</view>
+      </picker-view-column>
+    </picker-view>
+    <!-- 底部：仅在无头部时显示取消/确定按钮 -->
+    <view class="city-picker-footer" wx:if="{{!headerVisible}}">
+      <view class="btn" hover-class="btn__active" catch:tap="onClose">取消</view>
+      <view class="btn primary" hover-class="btn__active" catch:tap="onConfirm">确定</view>
+    </view>
+  </view>
+</t-popup>

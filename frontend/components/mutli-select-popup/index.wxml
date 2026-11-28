@@ -1,0 +1,39 @@
+<t-popup visible="{{show}}" placement="bottom">
+  <view class="city-picker-box" slot="content">
+    <view wx:if="{{headerVisible}}" class="city-picker-header city-picker-more">
+      <view class="btn" hover-class="btn__active" catch:tap="onClose">{{cancelText}}</view>
+      <view wx:if="{{title}}" class="title">{{title}}</view>
+      <view class="btn primary" hover-class="btn__active" catch:tap="onConfirm">{{confirmText}}</view>
+    </view>
+    <view wx:else class="city-picker-header">
+      <view wx:if="{{title}}" class="title">{{title}}</view>
+    </view>
+
+    <view wx:if="{{enableSearch}}" class="search-wrap">
+      <input class="search-input" placeholder="{{searchPlaceholder}}" value="{{keyword}}" bindinput="onKeywordInput" />
+    </view>
+
+    <scroll-view scroll-y="true" class="option-list">
+      <view wx:if="{{displayOptions.length}}">
+        <view
+          wx:for="{{displayOptions}}"
+          wx:key="code"
+          class="option-item {{item.checked ? 'is-checked' : ''}} {{item.disabled ? 'is-disabled' : ''}}"
+          data-code="{{item.code}}"
+          catch:tap="onToggleOption"
+        >
+          <view class="option-main">
+            <view class="option-name">{{item.name}}</view>
+          </view>
+          <view class="check-icon">{{item.checked ? '✓' : ''}}</view>
+        </view>
+      </view>
+      <view wx:else class="empty-text">{{emptyText}}</view>
+    </scroll-view>
+
+    <view class="city-picker-footer" wx:if="{{!headerVisible}}">
+      <view class="btn" hover-class="btn__active" catch:tap="onClose">{{cancelText}}</view>
+      <view class="btn primary" hover-class="btn__active" catch:tap="onConfirm">{{confirmText}}</view>
+    </view>
+  </view>
+</t-popup>

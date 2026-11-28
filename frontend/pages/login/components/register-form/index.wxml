@@ -1,0 +1,108 @@
+<view class="form">
+  <ui-select-picker 
+    show="{{picker.show}}" 
+    title="{{picker.title}}" 
+    value="{{picker.value}}" 
+    pickerOptions="{{picker.pickerOptions}}" 
+    bind:confirm="onPickerConfirm" 
+    bind:close="onPickerClose"
+  ></ui-select-picker>
+  
+  <mutiple-select-popup 
+    show="{{interestPicker.show}}" 
+    title="{{interestPicker.title}}" 
+    values="{{interestPicker.values}}" 
+    pickerOptions="{{interestPicker.pickerOptions}}" 
+    bind:confirm="onInterestPickerConfirm" 
+    bind:close="onInterestPickerClose" 
+    minSelect="1"
+  ></mutiple-select-popup>
+  
+  <text class="form-title">注册账号</text>
+  
+  <view class="input-group">
+    <text class="label">账号 <text class="required">*</text></text>
+    <input 
+      class="input" 
+      placeholder="3-50字符，仅字母数字下划线" 
+      value="{{regUsername}}"
+      bindinput="handleRegUsernameInput"
+    />
+    <text class="error">{{regUsernameError}}</text>
+  </view>
+  
+  <view class="input-group">
+    <text class="label">密码 <text class="required">*</text></text>
+    <input 
+      class="input" 
+      type="password" 
+      placeholder="6-100字符" 
+      value="{{regPassword}}"
+      bindinput="handleRegPasswordInput"
+    />
+    <text class="error">{{regPasswordError}}</text>
+  </view>
+  
+  <view class="input-group">
+    <text class="label">确认密码 <text class="required">*</text></text>
+    <input 
+      class="input" 
+      type="password" 
+      placeholder="请再次输入密码" 
+      value="{{regConfirmPassword}}"
+      bindinput="handleRegConfirmPasswordInput"
+    />
+    <text class="error">{{regConfirmPasswordError}}</text>
+  </view>
+  
+  <view class="input-group">
+    <text class="label">邮箱 <text class="required">*</text></text>
+    <input 
+      class="input" 
+      type="text" 
+      placeholder="仅支持@emails.bjut.edu.cn或@bjut.edu.cn" 
+      value="{{regEmail}}"
+      bindinput="handleRegEmailInput"
+    />
+    <text class="error">{{regEmailError}}</text>
+  </view>
+  
+  <view class="input-group" bindtap="onChangeMenu" data-type="gender">
+    <text class="label">性别</text>
+    <view class="picker-text">{{regGenderText || '请选择性别'}}</view>
+    <text class="arrow">></text>
+  </view>
+  
+  <view class="input-group" bindtap="onChangeMenu" data-type="major">
+    <text class="label">专业</text>
+    <view class="picker-text">{{regMajorText || '请选择专业'}}</view>
+    <text class="arrow">></text>
+  </view>
+  
+  <view class="input-group" bindtap="onChangeMenu" data-type="grade">
+    <text class="label">年级</text>
+    <view class="picker-text">{{regGradeText || '请选择年级'}}</view>
+    <text class="arrow">></text>
+  </view>
+  
+  <view class="input-group" bindtap="onChangeMenu" data-type="interestTags">
+    <text class="label">感兴趣专区</text>
+    <view class="interest-tags">
+      <text class="tag" wx:for="{{regInterestTags}}" wx:key="index">{{item}}</text>
+      <text wx:if="{{!regInterestTags.length}}" class="picker-text">请选择感兴趣专区</text>
+    </view>
+    <text class="arrow">></text>
+  </view>
+  
+  <button 
+    class="login-btn register-btn {{isLoading? 'btn-grey' : ''}}" 
+    bindtap="handleRegister"
+  >
+    注册
+  </button>
+  
+  <view class="register-link">
+    <text>已有账号？</text>
+    <text class="link" bindtap="switchToLogin">立即登录</text>
+  </view>
+</view>

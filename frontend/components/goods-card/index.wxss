@@ -1,0 +1,16 @@
+.goods-card{
+  margin: 10rpx;
+  background-color:rgb(211, 206, 197);
+  border-radius: 20rpx;
+  position: absolute;
+  width: 336.3rpx;
+}
+
+.goods-card__img {
+  width: 100%;
+  border-top-left-radius:20rpx ;
+  border-top-right-radius:20rpx ;
+} 
+.goods-card__body{
+  height: 214rpx;
+}

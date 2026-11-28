@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "发布",
+  "usingComponents": {
+    "ui-select-picker": "../../components/ui-select-picker/index",
+    "mutiple-select-popup": "../../components/mutli-select-popup/index"
+  }
+}

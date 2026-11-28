@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"] // 假设你的代码在 src 目录下
+    }
+  },
+  "exclude": ["node_modules", "miniprogram_npm"]
+}

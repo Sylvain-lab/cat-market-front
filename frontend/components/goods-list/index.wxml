@@ -1,0 +1,37 @@
+<scroll-view class="waterflow-wrap wr-class" id="{{independentID}}" scroll-y="{{true}}" enable-flex="{{true}}" bindscroll="onScroll">
+	<view class="waterflow-culomn" id="leftList" style="height: {{leftLast}}px">
+			<goods-card 
+			wx:for="{{leftVisibleGoodsList}}" wx:for-item="item" wx:key="id"
+			id="{{independentID}}-gd-{{index}}"
+			data="{{item}}"
+			currency="{{item.currency || '¥'}}"
+			thresholds="{{thresholds}}"
+			class="goods-card-inside"
+			data-index="{{index}}"
+			bind:click="onClickGoods"
+			bind:add-cart="onAddCart"
+			bind:ImageLoaded="onImageLoaded"
+			data-column="left"
+			rpxWidth="{{rpxWidth}}"
+			/>
+	</view>
+	<view class = "waterflow-culomn" id="rightList" style="height: {{rightLast}}px">
+			<goods-card
+			wx:for="{{rightVisibleGoodsList}}" 
+			wx:for-item="item" 
+			wx:key="id"
+			id="{{independentID}}-gd-{{index}}"
+			data="{{item}}"
+			currency="{{item.currency || '¥'}}"
+			class="goods-card-inside"
+			data-index="{{index}}"
+			bind:click="onClickGoods"
+			bind:add-cart="onAddCart"
+			bind:ImageLoaded="onImageLoaded"
+			data-column="right"
+			rpxWidth="{{rpxWidth}}"
+			/>
+	</view>
+	
+</scroll-view>
+

@@ -1,0 +1,123 @@
+.city-picker-box {
+  background-color: #fff;
+  padding: 0 30rpx;
+  color: #333;
+  font-size: 30rpx;
+  border-radius: 20rpx 20rpx 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.city-picker-header {
+  height: 100rpx;
+  line-height: 100rpx;
+  text-align: center;
+  font-size: 32rpx;
+  color: #333;
+}
+
+.city-picker-more {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn {
+  min-width: 100rpx;
+  text-align: center;
+  color: #666;
+}
+
+.btn__active {
+  opacity: 0.5;
+}
+
+.btn.primary {
+  color: #fa550f;
+}
+
+.search-wrap {
+  margin: 10rpx 0 20rpx;
+}
+
+.search-input {
+  height: 72rpx;
+  background: #f5f6f8;
+  border-radius: 12rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+}
+
+.option-list {
+  max-height: 720rpx;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 92rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.option-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.option-name {
+  font-size: 30rpx;
+  color: #333;
+}
+
+.check-icon {
+  width: 40rpx;
+  text-align: right;
+  color: #fa550f;
+  font-size: 30rpx;
+}
+
+.is-checked .option-name {
+  color: #fa550f;
+}
+
+.is-disabled {
+  opacity: 0.45;
+}
+
+.empty-text {
+  text-align: center;
+  color: #999;
+  padding: 80rpx 0;
+}
+
+.city-picker-footer {
+  height: 100rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.city-picker-footer .btn {
+  width: 330rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 32rpx;
+  position: relative;
+}
+
+.city-picker-footer .btn::after {
+  display: block;
+  content: ' ';
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  top: -50%;
+  bottom: -50%;
+  transform: scale(0.5);
+  border: 1rpx solid #999;
+  border-radius: 16rpx;
+}
+
+.city-picker-footer .btn.primary::after {
+  border-color: #fa550f;
+}
